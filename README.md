@@ -228,7 +228,16 @@ python src/01_reconstruct.py --images data/raw_images_t1 --workspace data/colmap
 python src/01_reconstruct.py --images data/raw_images_t2 --workspace data/colmap_t2
 ```
 
-### 2. Detect objects
+### 2. Download detection model weights
+```powershell
+# With Roboflow key (set ROBOFLOW_API_KEY in .env first):
+python src/download_model.py
+
+# Without a key — automatically falls back to HuggingFace:
+python src/download_model.py
+```
+
+### 3. Detect objects
 ```powershell
 python src/02_detect.py --images data/raw_images_t1 --output outputs/detections_t1.json
 python src/02_detect.py --images data/raw_images_t2 --output outputs/detections_t2.json
@@ -236,7 +245,7 @@ python src/02_detect.py --images data/raw_images_t2 --output outputs/detections_
 
 Preview annotated images at `outputs/visualizations/det_preview_*.jpg`.
 
-### 3. Back-project detections → 3D labels
+### 4. Back-project detections → 3D labels
 ```powershell
 python src/03_project_to_3d.py \
   --reconstruction data/colmap_t1/sparse/0 \
@@ -253,7 +262,7 @@ python src/03_project_to_3d.py \
   --output-summary outputs/t2_class_summary.json
 ```
 
-### 4. Compare progress
+### 5. Compare progress
 ```powershell
 python src/04_compare_progress.py \
   --t1-ply outputs/pointclouds/t1_labeled.ply \
@@ -264,12 +273,12 @@ python src/04_compare_progress.py \
   --skip-alignment
 ```
 
-### 5. BIM comparison
+### 6. BIM comparison
 ```powershell
 python src/06_bim_compare.py
 ```
 
-### 6. Launch dashboard
+### 7. Launch dashboard
 ```powershell
 streamlit run src/05_visualize.py
 ```
@@ -294,7 +303,7 @@ streamlit run src/05_visualize.py
 
 ## Known Limitations
 
-1. **Proxy dataset:** This demo uses ETH3D outdoor images (electrical substation) for the 3D reconstruction. A real deployment uses photos from the actual construction site.
+1. **Mixed datasets:** Object detection (gallery, bar chart) runs on real construction site photos — excavation phase (Day 1) and structural phase (Day 30). The 3D reconstruction and BIM analysis use the ETH3D multi-view stereo benchmark, a standard SfM validation dataset, since running COLMAP on the same construction images requires a full GPU capture session. In production, all stages use the same site photos.
 
 2. **BIM is synthetic:** The BIM model has 3 generic zones (Foundation / Walls / Upper Structure). Production uses an architect's IFC model with per-element target geometry.
 
